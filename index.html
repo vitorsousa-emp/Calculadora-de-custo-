@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Preços - Empreendedoras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #f0e6ff 30%, #e6ffe6 70%, #fff0f5 100%);
+            min-height: 100vh;
+            padding: 10px;
+            animation: backgroundShift 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes backgroundShift {
+            0% { background: linear-gradient(135deg, #ffeef8 0%, #f0e6ff 30%, #e6ffe6 70%, #fff0f5 100%); }
+            100% { background: linear-gradient(135deg, #fff0f5 0%, #e6ffe6 30%, #f0e6ff 70%, #ffeef8 100%); }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 30%, #f8b500 70%, #ff9ff3 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: sparkle 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tabs {
+            display: flex;
+            background: linear-gradient(135deg, #f8f4ff, #fff0f5);
+            border-bottom: 1px solid #e0d0ff;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 140px;
+            padding: 18px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: clamp(14px, 2.5vw, 16px);
+            color: #666;
+            transition: all 0.4s ease;
+            border-bottom: 4px solid transparent;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #ffffff, #fff0f5);
+            color: #8b5cf6;
+            border-bottom-color: #ff6b9d;
+            font-weight: bold;
+            box-shadow: 0 -2px 10px rgba(255, 107, 157, 0.2);
+        }
+
+        .tab:hover {
+            background: linear-gradient(135deg, #f0e6ff, #fff0f5);
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 25px 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section {
+            background: linear-gradient(135deg, #ffeef8 0%, #f8f4ff 50%, #f0fff0 100%);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 6px solid #ff6b9d;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.4s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
+        }
+
+        .section h3 {
+            color: #8b5cf6;
+            margin-bottom: 25px;
+            font-size: clamp(1.2rem, 3.5vw, 1.4rem);
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .section h3::before {
+            content: "💖";
+            margin-right: 15px;
+            font-size: 1.5em;
+            animation: heartbeat 2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: center;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .input-row:hover {
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(255, 107, 157, 0.2);
+        }
+
+        .input-row.new-item {
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-row input[type="text"] {
+            padding: 12px 16px;
+            border: 2px solid #e0d0ff;
+            border-radius: 10px;
+            font-size: clamp(14px, 2.5vw, 16px);
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .input-row input[type="number"] {
+            padding: 12px 16px;
+            border: 2px solid #e0d0ff;
+            border-radius: 10px;
+            font-size: clamp(14px, 2.5vw, 16px);
+            transition: all 0.3s ease;
+            background: #fafafa;
+            text-align: right;
+        }
+
+        .input-row input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.15);
+            transform: scale(1.02);
+            background: white;
+        }
+
+        .single-input {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .single-input:hover {
+            border-color: rgba(255, 107, 157, 0.2);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.1);
+        }
+
+        .single-input label {
+            color: #555;
+            font-weight: 600;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+
+        .single-input input {
+            padding: 12px 16px;
+            border: 2px solid #e0d0ff;
+            border-radius: 10px;
+            font-size: clamp(14px, 2.5vw, 16px);
+            transition: all 0.3s ease;
+            background: #fafafa;
+            text-align: right;
+        }
+
+        .single-input input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+            box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.15);
+            transform: scale(1.02);
+            background: white;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: clamp(14px, 2.5vw, 16px);
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #f8b500, #feca57, #ff9ff3);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: clamp(16px, 3vw, 20px);
+            margin: 30px auto;
+            display: block;
+            box-shadow: 0 8px 30px rgba(248, 181, 0, 0.4);
+            transition: all 0.3s ease;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculate-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.6s ease;
+        }
+
+        .calculate-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(248, 181, 0, 0.5);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .remove-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn:hover {
+            background: linear-gradient(135deg, #ff5252, #c0392b);
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        .total-box {
+            background: linear-gradient(135deg, #e6ffe6, #f0fff0, #e6fffa);
+            border: 3px solid #26de81;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 25px rgba(38, 222, 129, 0.2);
+        }
+
+        .total-box h4 {
+            color: #2d5016;
+            font-size: clamp(1rem, 3vw, 1.3rem);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .total-value {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: bold;
+            color: #2d5016;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .result-section {
+            background: linear-gradient(135deg, #fff0f5, #f5f0ff, #f0fff0);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 4px solid #ff6b9d;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.2);
+            transition: all 0.4s ease;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+            animation: resultAppear 0.8s ease-out;
+        }
+
+        @keyframes resultAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .result-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: rgba(255, 107, 157, 0.3);
+        }
+
+        .result-label {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            color: #555;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .result-value {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            font-weight: bold;
+            color: #8b5cf6;
+            text-align: right;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, #ff6b9d, #c44569, #f8b500) !important;
+            color: white !important;
+            border: 3px solid #ff6b9d !important;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.4) !important;
+            animation: highlightPulse 1s ease-in-out;
+        }
+
+        @keyframes highlightPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .highlight .result-label,
+        .highlight .result-value {
+            color: white !important;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3) !important;
+        }
+
+        .progress-indicator {
+            background: linear-gradient(135deg, #f0e6ff, #fff0f5);
+            border: 2px solid #c44569;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .progress-text {
+            color: #8b5cf6;
+            font-weight: 600;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+
+        .calculation-step {
+            background: linear-gradient(135deg, #f8f4ff, #fff0f5);
+            border: 2px solid #e0d0ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: clamp(13px, 2.5vw, 15px);
+            color: #666;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: none;
+        }
+
+        .calculation-step.show {
+            display: block;
+            animation: stepReveal 0.5s ease-out;
+        }
+
+        @keyframes stepReveal {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .feedback-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #26de81, #20bf6b);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(38, 222, 129, 0.4);
+            transform: translateX(400px);
+            transition: all 0.5s ease;
+            z-index: 1000;
+            font-weight: bold;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+
+        .feedback-message.show {
+            transform: translateX(0);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+            font-style: italic;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 15px;
+            border: 2px dashed #ddd;
+        }
+
+        .currency-symbol {
+            color: #ff6b9d;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .input-info {
+            background: linear-gradient(135deg, #fff9e6, #ffeef8);
+            border: 2px solid #f8b500;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #8b5cf6;
+            font-weight: 500;
+        }
+
+        /* Responsividade melhorada */
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 20px;
+                margin: 5px;
+            }
+
+            .header {
+                padding: 25px 15px;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 15px;
+            }
+
+            .input-row input[type="number"] {
+                text-align: left;
+            }
+
+            .single-input {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 15px;
+            }
+
+            .single-input input {
+                text-align: left;
+            }
+
+            .result-item {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+                padding: 18px;
+            }
+
+            .result-label,
+            .result-value {
+                text-align: center;
+            }
+
+            .feedback-message {
+                right: 10px;
+                left: 10px;
+                transform: translateY(-100px);
+                border-radius: 15px;
+            }
+
+            .feedback-message.show {
+                transform: translateY(0);
+            }
+
+            .calculate-btn {
+                padding: 18px 30px;
+                font-size: 18px;
+            }
+        }
+
+        .instructions {
+            line-height: 1.8;
+            color: #555;
+            padding: 10px;
+        }
+
+        .instructions h2 {
+            color: #8b5cf6;
+            margin-bottom: 25px;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            text-align: center;
+        }
+
+        .instructions h4 {
+            color: #8b5cf6;
+            margin: 25px 0 15px 0;
+            font-size: clamp(1.1rem, 3vw, 1.3rem);
+            font-weight: 600;
+        }
+
+        .instructions ul {
+            margin-left: 25px;
+            margin-bottom: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .example-box {
+            background: linear-gradient(135deg, #ffeef8, #f8f4ff);
+            border-radius: 18px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 6px solid #ff6b9d;
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .example-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.15);
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff4e6, #ffeef8);
+            border: 3px solid #f8b500;
+            border-radius: 18px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px rgba(248, 181, 0, 0.15);
+        }
+
+        .warning-box h4 {
+            color: #e67e22;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .rateio-info {
+            background: linear-gradient(135deg, #e6f3ff, #f0e6ff);
+            border: 2px solid #74b9ff;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #0984e3;
+            font-weight: 500;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #ffe6e6, #fff0f0);
+            border: 2px solid #ff6b6b;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #e74c3c;
+            font-weight: 500;
+            display: none;
+        }
+
+        .success-highlight {
+            animation: successPulse 0.8s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { background: inherit; }
+            50% { background: rgba(38, 222, 129, 0.1); }
+            100% { background: inherit; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ Calculadora de Preços ✨</h1>
+            <p>Para mulheres empreendedoras que sabem o seu valor!</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('calculator')">🧮 Calculadora</button>
+            <button class="tab" onclick="showTab('instructions')">📚 Como Usar</button>
+            <button class="tab" onclick="showTab('examples')">💡 Exemplos</button>
+        </div>
+
+        <div id="calculator" class="tab-content active">
+            <div class="progress-indicator">
+                <div class="progress-text">
+                    ✨ Preencha os campos abaixo e clique em "Calcular Preço" para ver os resultados
+                </div>
+            </div>
+
+            <div id="main-error" class="error-message">
+                ⚠️ Por favor, corrija os erros acima antes de calcular.
+            </div>
+
+            <div class="section">
+                <h3>Custos Fixos Mensais</h3>
+                <div class="input-info">
+                    💡 <strong>Dica:</strong> Estes custos serão automaticamente rateados por produto. Se você faz 50 produtos por mês e tem R$ 500 de custos fixos, cada produto carrega R$ 10.
+                </div>
+                <div class="single-input">
+                    <label>📊 Quantos produtos/serviços você faz por mês:</label>
+                    <input type="number" id="quantidade-mensal" placeholder="Ex: 30" min="1" step="1" oninput="updateRateio()">
+                </div>
+                <div id="quantidade-error" class="error-message">
+                    ⚠️ A quantidade mensal deve ser um número maior que zero.
+                </div>
+                <div id="custos-fixos">
+                    <div class="empty-state" id="empty-fixos">
+                        👆 Clique em "Adicionar Custo Fixo" para começar
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addCustoFixo()">+ Adicionar Custo Fixo</button>
+                <div class="rateio-info" id="rateio-info" style="display: none;">
+                    📊 Rateio: R$ 0,00 ÷ 0 produtos = R$ 0,00 por produto
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Custos Variáveis (por produto/serviço)</h3>
+                <div class="input-info">
+                    💡 <strong>Lembre-se:</strong> Estes são os custos que você tem para fazer 1 unidade do seu produto/serviço.
+                </div>
+                <div id="custos-variaveis">
+                    <div class="empty-state" id="empty-variaveis">
+                        👆 Clique em "Adicionar Custo Variável" para começar
+                    </div>
+                </div>
+                <button class="add-btn" onclick="addCustoVariavel()">+ Adicionar Custo Variável</button>
+            </div>
+
+            <div class="section">
+                <h3>Tempo Investido</h3>
+                <div class="single-input">
+                    <label>⏰ Horas para fazer 1 produto/serviço:</label>
+                    <input type="number" id="horas" placeholder="Ex: 2.5" step="0.25" min="0">
+                </div>
+                <div class="single-input">
+                    <label>💵 Quanto você quer ganhar por hora (R$):</label>
+                    <input type="number" id="valor-hora" placeholder="Ex: 25,00" step="0.01" min="0">
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Margem de Lucro</h3>
+                <div class="single-input">
+                    <label>💎 Lucro desejado (%):</label>
+                    <input type="number" id="margem" placeholder="Ex: 40" min="0" max="300">
+                </div>
+                <div class="input-info">
+                    💡 <strong>Sugestão de margens:</strong> Produtos físicos: 30-60% | Serviços: 40-80% | Produtos digitais: 60-90%
+                </div>
+            </div>
+
+            <button class="calculate-btn" onclick="calcularPreco()">
+                🎯 Calcular Meu Preço Ideal
+            </button>
+
+            <div class="result-section" id="resultados">
+                <h3 style="text-align: center; margin-bottom: 30px; color: #8b5cf6; font-size: clamp(1.3rem, 4vw, 1.6rem);">💰 Resultados da Precificação</h3>
+                
+                <div class="calculation-step" id="breakdown-fixos">
+                    📊 Custos Fixos por produto: R$ 0,00 ÷ 0 produtos = R$ 0,00
+                </div>
+                
+                <div class="calculation-step" id="breakdown-variaveis">
+                    📦 Custos Variáveis por produto: R$ 0,00
+                </div>
+                
+                <div class="calculation-step" id="breakdown-tempo">
+                    ⏰ Valor do tempo: 0 horas × R$ 0,00 = R$ 0,00
+                </div>
+                
+                <div class="calculation-step" id="breakdown-total">
+                    🧮 Custo Total: R$ 0,00 + R$ 0,00 + R$ 0,00 = R$ 0,00
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">💸 Custo Total (sem lucro):</span>
+                    <span class="result-value" id="custo-total"><span class="currency-symbol">R$</span>0,00</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">⚖️ Preço Mínimo (para não ter prejuízo):</span>
+                    <span class="result-value" id="preco-minimo"><span class="currency-symbol">R$</span>0,00</span>
+                </div>
+                
+                <div class="result-item highlight">
+                    <span class="result-label">💎 Preço Sugerido com Lucro:</span>
+                    <span class="result-value" id="preco-lucro"><span class="currency-symbol">R$</span>0,00</span>
+                </div>
+
+                <div class="calculation-step" id="calculo-final">
+                    ✨ Cálculo final: R$ 0,00 × (1 + 0%) = R$ 0,00
+                </div>
+            </div>
+        </div>
+
+        <div id="instructions" class="tab-content">
+            <div class="instructions">
+                <h2>📚 Como Usar a Calculadora</h2>
+
+                <h4>🎯 Objetivo</h4>
+                <p>Esta calculadora foi criada especialmente para <strong>mulheres empreendedoras</strong> que querem precificar seus produtos ou serviços de forma justa e lucrativa. Ela considera todos os custos envolvidos e garante que você não trabalhe de graça!</p>
+
+                <h4>📋 Passo a Passo</h4>
+                <div class="example-box">
+                    <strong>1. Custos Fixos Mensais:</strong>
+                    <ul>
+                        <li>Primeiro, informe quantos produtos/serviços você faz por mês</li>
+                        <li>Depois, adicione todos os gastos fixos que você tem mensalmente</li>
+                        <li>Exemplos: aluguel, luz, internet, telefone, contador, planos de software</li>
+                        <li>A calculadora vai dividir estes custos automaticamente pelos seus produtos</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>2. Custos Variáveis:</strong>
+                    <ul>
+                        <li>São os gastos para fazer 1 unidade do seu produto/serviço</li>
+                        <li>Exemplos: matéria-prima, embalagem, frete, comissões, taxas por venda</li>
+                        <li>Seja bem detalhista - cada centavo conta!</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>3. Tempo Investido:</strong>
+                    <ul>
+                        <li>Quantas horas você leva para fazer 1 produto/serviço completo?</li>
+                        <li>Quanto você quer ganhar por hora do seu trabalho?</li>
+                        <li>Seu tempo vale dinheiro - valorize-se!</li>
+                    </ul>
+                </div>
+
+                <div class="example-box">
+                    <strong>4. Margem de Lucro:</strong>
+                    <ul>
+                        <li>O percentual de lucro que você quer ter sobre os custos totais</li>
+                        <li>Este é o dinheiro que sobra para você investir e crescer</li>
+                    </ul>
+                </div>
+
+                <div class="warning-box">
+                    <h4>⚠️ Importante</h4>
+                    <p><strong>Preço Mínimo</strong> é o valor que cobre exatamente seus custos (zero lucro). <strong>Nunca venda abaixo deste valor!</strong></p>
+                    <p><strong>Preço Sugerido</strong> é o valor ideal que inclui sua margem de lucro desejada.</p>
+                </div>
+
+                <h4>💡 Dicas Importantes</h4>
+                <ul>
+                    <li><strong>Seja realista:</strong> Considere todos os custos, mesmo os pequenos</li>
+                    <li><strong>Valorize seu tempo:</strong> Seu trabalho merece ser bem remunerado</li>
+                    <li><strong>Pesquise o mercado:</strong> Compare com concorrentes, mas não se desvalorize</li>
+                    <li><strong>Considere sazonalidade:</strong> Em meses ruins, você pode precisar de margem maior</li>
+                    <li><strong>Revise regularmente:</strong> Custos podem mudar, atualize seus cálculos</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="examples" class="tab-content">
+            <div class="instructions">
+                <h2>💡 Exemplos Práticos</h2>
+
+                <div class="example-box">
+                    <h4>🧁 Exemplo 1: Doces Caseiros</h4>
+                    <p><strong>Situação:</strong> Maria faz 100 docinhos por mês em casa</p>
+                    
+                    <p><strong>Custos Fixos Mensais:</strong></p>
+                    <ul>
+                        <li>Gás de cozinha: R$ 80,00</li>
+                        <li>Energia elétrica (parte do uso): R$ 120,00</li>
+                        <li>Total: R$ 200,00 ÷ 100 doces = R$ 2,00 por doce</li>
+                    </ul>
+
+                    <p><strong>Custos Variáveis (por doce):</strong></p>
+                    <ul>
+                        <li>Ingredientes: R$ 1,50</li>
+                        <li>Embalagem: R$ 0,30</li>
+                        <li>Total: R$ 1,80 por doce</li>
+                    </ul>
+
+                    <p><strong>Tempo:</strong> 0,5 horas por doce × R$ 20,00/hora = R$ 10,00</p>
+                    <p><strong>Margem:</strong> 50%</p>
+                    
+                    <div class="warning-box">
+                        <strong>Resultado:</strong><br>
+                        Custo Total: R$ 2,00 + R$ 1,80 + R$ 10,00 = R$ 13,80<br>
+                        <strong>Preço Sugerido: R$ 20,70</strong>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h4>💄 Exemplo 2: Maquiagem</h4>
+                    <p><strong>Situação:</strong> Ana faz 20 makes por mês</p>
+                    
+                    <p><strong>Custos Fixos Mensais:</strong></p>
+                    <ul>
+                        <li>Aluguel do espaço: R$ 400,00</li>
+                        <li>Produtos de limpeza: R$ 50,00</li>
+                        <li>Transporte: R$ 300,00</li>
+                        <li>Total: R$ 750,00 ÷ 20 atendimentos = R$ 37,50 por atendimento</li>
+                    </ul>
+
+                    <p><strong>Custos Variáveis (por atendimento):</strong></p>
+                    <ul>
+                        <li>Produtos utilizados: R$ 8,00</li>
+                        <li>Materiais descartáveis: R$ 2,00</li>
+                        <li>Total: R$ 10,00 por atendimento</li>
+                    </ul>
+
+                    <p><strong>Tempo:</strong> 2 horas × R$ 35,00/hora = R$ 70,00</p>
+                    <p><strong>Margem:</strong> 60%</p>
+                    
+                    <div class="warning-box">
+                        <strong>Resultado:</strong><br>
+                        Custo Total: R$ 37,50 + R$ 10,00 + R$ 70,00 = R$ 117,50<br>
+                        <strong>Preço Sugerido: R$ 188,00</strong>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <h4>🎨 Exemplo 3: Artesanato</h4>
+                    <p><strong>Situação:</strong> Cláudia faz 40 peças de artesanato por mês</p>
+                    
+                    <p><strong>Custos Fixos Mensais:</strong></p>
+                    <ul>
+                        <li>Internet e telefone: R$ 100,00</li>
+                        <li>Energia elétrica: R$ 80,00</li>
+                        <li>Ferramentas e equipamentos (depreciação): R$ 60,00</li>
+                        <li>Total: R$ 240,00 ÷ 40 peças = R$ 6,00 por peça</li>
+                    </ul>
+
+                    <p><strong>Custos Variáveis (por peça):</strong></p>
+                    <ul>
+                        <li>Materiais: R$ 12,00</li>
+                        <li>Embalagem: R$ 1,50</li>
+                        <li>Taxa do marketplace: R$ 2,50</li>
+                        <li>Total: R$ 16,00 por peça</li>
+                    </ul>
+
+                    <p><strong>Tempo:</strong> 3 horas × R$ 15,00/hora = R$ 45,00</p>
+                    <p><strong>Margem:</strong> 40%</p>
+                    
+                    <div class="warning-box">
+                        <strong>Resultado:</strong><br>
+                        Custo Total: R$ 6,00 + R$ 16,00 + R$ 45,00 = R$ 67,00<br>
+                        <strong>Preço Sugerido: R$ 93,80</strong>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <h4>🚨 Erros Comuns a Evitar</h4>
+                    <ul>
+                        <li><strong>Esquecer custos "invisíveis":</strong> luz, gás, desgaste de equipamentos</li>
+                        <li><strong>Não valorizar o próprio tempo:</strong> seu trabalho vale dinheiro!</li>
+                        <li><strong>Copiar preços da concorrência:</strong> seus custos podem ser diferentes</li>
+                        <li><strong>Não incluir margem de segurança:</strong> imprevistos acontecem</li>
+                        <li><strong>Confundir faturamento com lucro:</strong> lucro é o que sobra depois de todos os gastos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-message" id="feedback">
+        ✅ Cálculo realizado com sucesso!
+    </div>
+
+    <script>
+        // Variáveis globais para controlar contadores
+        let contadorFixos = 0;
+        let contadorVariaveis = 0;
+
+        // Função para mostrar as abas
+        function showTab(tabName) {
+            // Remove classe active de todas as abas e conteúdos
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Adiciona classe active na aba clicada
+            event.target.classList.add('active');
+            
+            // Mostra o conteúdo correspondente
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Função para adicionar custo fixo
+        function addCustoFixo() {
+            contadorFixos++;
+            const container = document.getElementById('custos-fixos');
+            const emptyState = document.getElementById('empty-fixos');
+            
+            // Remove o estado vazio se existir
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'input-row new-item';
+            div.innerHTML = `
+                <input type="text" placeholder="Ex: Aluguel do ateliê" required>
+                <input type="number" placeholder="0,00" step="0.01" min="0" required oninput="updateRateio()">
+                <button class="remove-btn" onclick="removeCusto(this, 'fixo')" title="Remover item">×</button>
+            `;
+            container.appendChild(div);
+            updateRateio();
+            
+            // Foca no primeiro input do novo item
+            setTimeout(() => {
+                div.querySelector('input[type="text"]').focus();
+            }, 100);
+        }
+
+        // Função para adicionar custo variável
+        function addCustoVariavel() {
+            contadorVariaveis++;
+            const container = document.getElementById('custos-variaveis');
+            const emptyState = document.getElementById('empty-variaveis');
+            
+            // Remove o estado vazio se existir
+            if (emptyState) {
+                emptyState.remove();
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'input-row new-item';
+            div.innerHTML = `
+                <input type="text" placeholder="Ex: Matéria-prima" required>
+                <input type="number" placeholder="0,00" step="0.01" min="0" required>
+                <button class="remove-btn" onclick="removeCusto(this, 'variavel')" title="Remover item">×</button>
+            `;
+            container.appendChild(div);
+            
+            // Foca no primeiro input do novo item
+            setTimeout(() => {
+                div.querySelector('input[type="text"]').focus();
+            }, 100);
+        }
+
+        // Função para remover custos
+        function removeCusto(button, tipo) {
+            const row = button.parentElement;
+            row.style.animation = 'slideOutUp 0.3s ease-in';
+            
+            setTimeout(() => {
+                row.remove();
+                
+                if (tipo === 'fixo') {
+                    contadorFixos--;
+                    const container = document.getElementById('custos-fixos');
+                    if (container.children.length === 0) {
+                        container.innerHTML = '<div class="empty-state" id="empty-fixos">👆 Clique em "Adicionar Custo Fixo" para começar</div>';
+                    }
+                    updateRateio();
+                } else {
+                    contadorVariaveis--;
+                    const container = document.getElementById('custos-variaveis');
+                    if (container.children.length === 0) {
+                        container.innerHTML = '<div class="empty-state" id="empty-variaveis">👆 Clique em "Adicionar Custo Variável" para começar</div>';
+                    }
+                }
+            }, 300);
+        }
+
+        // Função para atualizar o rateio em tempo real
+        function updateRateio() {
+            const quantidadeMensal = parseFloat(document.getElementById('quantidade-mensal').value) || 0;
+            const totalFixos = calcularTotalFixos();
+            const rateioInfo = document.getElementById('rateio-info');
+            const quantidadeError = document.getElementById('quantidade-error');
+            
+            // Validação da quantidade mensal
+            if (quantidadeMensal <= 0 && document.getElementById('quantidade-mensal').value !== '') {
+                quantidadeError.style.display = 'block';
+                document.getElementById('quantidade-mensal').style.borderColor = '#ff6b6b';
+            } else {
+                quantidadeError.style.display = 'none';
+                document.getElementById('quantidade-mensal').style.borderColor = '#e0d0ff';
+            }
+            
+            if (totalFixos > 0 && quantidadeMensal > 0) {
+                const rateioPorProduto = totalFixos / quantidadeMensal;
+                rateioInfo.innerHTML = `📊 Rateio: R$ ${totalFixos.toFixed(2).replace('.', ',')} ÷ ${quantidadeMensal} produtos = R$ ${rateioPorProduto.toFixed(2).replace('.', ',')} por produto`;
+                rateioInfo.style.display = 'block';
+            } else {
+                rateioInfo.style.display = 'none';
+            }
+        }
+
+        // Função para calcular total de custos fixos
+        function calcularTotalFixos() {
+            let total = 0;
+            const inputs = document.querySelectorAll('#custos-fixos .input-row input[type="number"]');
+            inputs.forEach(input => {
+                const valor = parseFloat(input.value) || 0;
+                total += valor;
+            });
+            return total;
+        }
+
+        // Função para calcular total de custos variáveis
+        function calcularTotalVariaveis() {
+            let total = 0;
+            const inputs = document.querySelectorAll('#custos-variaveis .input-row input[type="number"]');
+            inputs.forEach(input => {
+                const valor = parseFloat(input.value) || 0;
+                total += valor;
+            });
+            return total;
+        }
+
+        // Função para validar inputs obrigatórios
+        function validarInputs() {
+            let isValid = true;
+            const quantidadeMensal = parseFloat(document.getElementById('quantidade-mensal').value) || 0;
+            
+            // Limpa erros anteriores
+            document.querySelectorAll('.error-message').forEach(error => error.style.display = 'none');
+            document.querySelectorAll('input').forEach(input => input.style.borderColor = '#e0d0ff');
+            
+            // Validação básica: pelo menos a quantidade mensal deve estar preenchida se há custos fixos
+            const temCustosFixos = document.querySelectorAll('#custos-fixos .input-row').length > 0;
+            
+            if (temCustosFixos && quantidadeMensal <= 0) {
+                document.getElementById('quantidade-error').style.display = 'block';
+                document.getElementById('quantidade-mensal').style.borderColor = '#ff6b6b';
+                isValid = false;
+            }
+            
+            // Validação de campos vazios obrigatórios em custos fixos
+            document.querySelectorAll('#custos-fixos .input-row').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach(input => {
+                    if (input.hasAttribute('required') && (!input.value || input.value.trim() === '')) {
+                        input.style.borderColor = '#ff6b6b';
+                        isValid = false;
+                    }
+                });
+            });
+            
+            // Validação de campos vazios obrigatórios em custos variáveis
+            document.querySelectorAll('#custos-variaveis .input-row').forEach(row => {
+                const inputs = row.querySelectorAll('input');
+                inputs.forEach(input => {
+                    if (input.hasAttribute('required') && (!input.value || input.value.trim() === '')) {
+                        input.style.borderColor = '#ff6b6b';
+                        isValid = false;
+                    }
+                });
+            });
+            
+            return isValid;
+        }
+
+        // Função principal para calcular o preço
+        function calcularPreco() {
+            // Validação inicial
+            if (!validarInputs()) {
+                document.getElementById('main-error').style.display = 'block';
+                document.getElementById('main-error').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            
+            document.getElementById('main-error').style.display = 'none';
+            
+            // Coleta de dados
+            const quantidadeMensal = parseFloat(document.getElementById('quantidade-mensal').value) || 1;
+            const totalCustosFixos = calcularTotalFixos();
+            const totalCustosVariaveis = calcularTotalVariaveis();
+            const horas = parseFloat(document.getElementById('horas').value) || 0;
+            const valorHora = parseFloat(document.getElementById('valor-hora').value) || 0;
+            const margem = parseFloat(document.getElementById('margem').value) || 0;
+            
+            // Cálculos
+            const custosFixosPorProduto = quantidadeMensal > 0 ? totalCustosFixos / quantidadeMensal : 0;
+            const valorTempo = horas * valorHora;
+            const custoTotal = custosFixosPorProduto + totalCustosVariaveis + valorTempo;
+            const precoComLucro = custoTotal * (1 + margem / 100);
+            
+            // Atualização da interface
+            updateResultDisplay(custosFixosPorProduto, totalCustosVariaveis, valorTempo, custoTotal, precoComLucro, totalCustosFixos, quantidadeMensal, horas, valorHora, margem);
+            
+            // Mostra seção de resultados
+            const resultSection = document.getElementById('resultados');
+            resultSection.classList.add('show');
+            
+            // Mostra os passos do cálculo com delay
+            setTimeout(() => showCalculationSteps(), 300);
+            
+            // Scroll suave para os resultados
+            setTimeout(() => {
+                resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 500);
+            
+            // Feedback de sucesso
+            showFeedback();
+        }
+
+        // Função para atualizar a exibição dos resultados
+        function updateResultDisplay(custosFixosPorProduto, totalCustosVariaveis, valorTempo, custoTotal, precoComLucro, totalCustosFixos, quantidadeMensal, horas, valorHora, margem) {
+            // Formata valores para exibição
+            const formatCurrency = (value) => value.toFixed(2).replace('.', ',');
+            
+            // Atualiza os valores nos elementos
+            document.getElementById('custo-total').innerHTML = `<span class="currency-symbol">R$</span>${formatCurrency(custoTotal)}`;
+            document.getElementById('preco-minimo').innerHTML = `<span class="currency-symbol">R$</span>${formatCurrency(custoTotal)}`;
+            document.getElementById('preco-lucro').innerHTML = `<span class="currency-symbol">R$</span>${formatCurrency(precoComLucro)}`;
+            
+            // Atualiza os passos do cálculo
+            document.getElementById('breakdown-fixos').textContent = 
+                `📊 Custos Fixos por produto: R$ ${formatCurrency(totalCustosFixos)} ÷ ${quantidadeMensal} produtos = R$ ${formatCurrency(custosFixosPorProduto)}`;
+            
+            document.getElementById('breakdown-variaveis').textContent = 
+                `📦 Custos Variáveis por produto: R$ ${formatCurrency(totalCustosVariaveis)}`;
+            
+            document.getElementById('breakdown-tempo').textContent = 
+                `⏰ Valor do tempo: ${horas} horas × R$ ${formatCurrency(valorHora)} = R$ ${formatCurrency(valorTempo)}`;
+            
+            document.getElementById('breakdown-total').textContent = 
+                `🧮 Custo Total: R$ ${formatCurrency(custosFixosPorProduto)} + R$ ${formatCurrency(totalCustosVariaveis)} + R$ ${formatCurrency(valorTempo)} = R$ ${formatCurrency(custoTotal)}`;
+            
+            document.getElementById('calculo-final').textContent = 
+                `✨ Cálculo final: R$ ${formatCurrency(custoTotal)} × (1 + ${margem}%) = R$ ${formatCurrency(precoComLucro)}`;
+        }
+
+        // Função para mostrar os passos do cálculo
+        function showCalculationSteps() {
+            const steps = document.querySelectorAll('.calculation-step');
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    step.classList.add('show');
+                }, index * 200);
+            });
+        }
+
+        // Função para mostrar feedback
+        function showFeedback() {
+            const feedback = document.getElementById('feedback');
+            feedback.classList.add('show');
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 3000);
+        }
+
+        // Função para formatar inputs de moeda
+        function formatCurrencyInput(input) {
+            let value = input.value.replace(/[^\d.,]/g, '');
+            value = value.replace(',', '.');
+            input.value = value;
+        }
+
+        // Adiciona eventos de validação em tempo real
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adiciona validação em tempo real para campos numéricos
+            document.addEventListener('input', function(e) {
+                if (e.target.type === 'number') {
+                    const value = parseFloat(e.target.value);
+                    if (e.target.hasAttribute('min') && value < parseFloat(e.target.getAttribute('min'))) {
+                        e.target.style.borderColor = '#ff6b6b';
+                    } else if (e.target.hasAttribute('max') && value > parseFloat(e.target.getAttribute('max'))) {
+                        e.target.style.borderColor = '#ff6b6b';
+                    } else {
+                        e.target.style.borderColor = '#e0d0ff';
+                    }
+                }
+                
+                if (e.target.hasAttribute('required') && (!e.target.value || e.target.value.trim() === '')) {
+                    e.target.style.borderColor = '#ff6b6b';
+                } else if (e.target.hasAttribute('required')) {
+                    e.target.style.borderColor = '#26de81';
+                }
+            });
+            
+            // Adiciona primeiro custo fixo e variável automaticamente
+            addCustoFixo();
+            addCustoVariavel();
+        });
+
+        // CSS adicional para animação de saída
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideOutUp {
+                from {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                to {
+                    opacity: 0;
+                    transform: translateY(-30px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
